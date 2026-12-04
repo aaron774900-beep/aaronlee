@@ -7,6 +7,7 @@ import {
   useSpring,
   useTransform,
   useScroll,
+  type Variants,
 } from "framer-motion";
 import {
   Mail,
@@ -27,7 +28,7 @@ import {
 import { profileData } from "@/data/profile";
 
 // 通用滾動進場動畫設定（每次滑入視野時觸發）
-const scrollRevealVariants = {
+const scrollRevealVariants: Variants = {
   hidden: { opacity: 0, y: 60, scale: 0.94 },
   visible: {
     opacity: 1,
@@ -37,11 +38,9 @@ const scrollRevealVariants = {
       type: "spring",
       stiffness: 100,
       damping: 16,
-      duration: 0.6,
     },
   },
 };
-
 // 真實 3D 物理傾斜卡片元件
 function TiltCard({
   children,
