@@ -1,6 +1,5 @@
 "use client";
 
-import { MacOSDock } from "@/components/MacOSDock";
 import { useState, useEffect, useRef } from "react";
 import {
   motion,
@@ -29,12 +28,15 @@ import {
   Film,
   Volume2,
   VolumeX,
+  Globe,
 } from "lucide-react";
 import { profileData } from "@/data/profile";
+import { translations, type Lang } from "@/data/translations";
 import { NumberTicker } from "@/components/NumberTicker";
 import { MiniTerminal } from "@/components/MiniTerminal";
+import { MacOSDock } from "@/components/MacOSDock";
+import { NeonLikeCounter } from "@/components/NeonLikeCounter";
 
-// 通用滾動進場動畫設定（每次滑入視野時觸發）
 const scrollRevealVariants: Variants = {
   hidden: { opacity: 0, y: 60, scale: 0.94 },
   visible: {
@@ -49,7 +51,6 @@ const scrollRevealVariants: Variants = {
   },
 };
 
-// 真實 3D 物理傾斜卡片元件
 function TiltCard({
   children,
   href,
@@ -103,67 +104,17 @@ function TiltCard({
   );
 }
 
-// 成長時間軸資料
-const timelineData = [
-  {
-    period: "里程碑 01 ・ 啟程",
-    title: "踏入全端網頁開發世界",
-    description:
-      "開始自學現代前端與後端技術，熟悉 Next.js、React 與 TypeScript，培養從零到一獨立解決問題的工程思維。",
-    tag: "Self-Taught",
-  },
-  {
-    period: "里程碑 02 ・ 自動化串接",
-    title: "打造 LINE 官方帳號即時推播工具",
-    description:
-      "串接 LINE Messaging API，實現從網頁表單直接觸發官方帳號自動發送通知的功能，將程式能力應用於日常通訊自動化。",
-    tag: "LINE API",
-  },
-  {
-    period: "里程碑 03 ・ 產品上線",
-    title: "獨立開發並部署 EatsPOS 點餐系統",
-    description:
-      "設計完整的線上點餐與 POS 結算介面，克服前後端資料流挑戰，成功部署至 Vercel 雲端平台（eatspos.vercel.app）。",
-    tag: "Full-Stack",
-  },
-  {
-    period: "里程碑 04 ・ 雙棲突破",
-    title: "升上國一 ・ 第一次段考班排 1 / 校排 34",
-    description:
-      "在持續維護與精進程式專案的同時，兼顧國中課業表現，於國一第一次段考拿下全班第 1 名、全校第 34 名的佳績。",
-    tag: "Academic & Code",
-  },
-];
-
-// 核心優勢資料
-const coreStrengths = [
-  {
-    icon: Brain,
-    title: "高效時間管理與自律",
-    desc: "在課業與程式開發之間取得平衡，證明寫程式與保持頂尖學業成績可以相輔相成。",
-    color: "text-cyan-400",
-    bg: "from-cyan-500/20 to-blue-500/10",
-  },
-  {
-    icon: Rocket,
-    title: "從想法到上線的執行力",
-    desc: "不只停留在練習語法，而是真正做出能解決問題的點餐系統與 LINE 自動化工具並部署上線。",
-    color: "text-fuchsia-400",
-    bg: "from-fuchsia-500/20 to-purple-500/10",
-  },
-  {
-    icon: Code2,
-    title: "現代化全端技術視野",
-    desc: "熟練運用 Next.js、Tailwind CSS、Framer Motion 與外部 API 串接，打造流暢互動體驗。",
-    color: "text-emerald-400",
-    bg: "from-emerald-500/20 to-teal-500/10",
-  },
+const strengthIcons = [
+  { icon: Brain, color: "text-cyan-400", bg: "from-cyan-500/20 to-blue-500/10" },
+  { icon: Rocket, color: "text-fuchsia-400", bg: "from-fuchsia-500/20 to-purple-500/10" },
+  { icon: Code2, color: "text-emerald-400", bg: "from-emerald-500/20 to-teal-500/10" },
 ];
 
 export default function PortfolioPage() {
-  const [copied, setCopied] = useState(false);
+  const [lang, setLang] = useState<Lang>("zh");
+  const t = translations[lang];
 
-  // 官方宣傳片音效控制
+  const [copied, setCopied] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);
 
@@ -173,19 +124,16 @@ export default function PortfolioPage() {
     setIsMuted(videoRef.current.muted);
   };
 
-  // 打字機狀態
   const [roleIndex, setRoleIndex] = useState(0);
   const [displayText, setDisplayText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // 全域滾動進度追蹤（用於頂部進度條與背景視差）
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 120,
     damping: 20,
   });
 
-  // 首屏滾動視差效果（往下滑時首屏微幅縮小淡出）
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
@@ -195,7 +143,6 @@ export default function PortfolioPage() {
   const heroScale = useTransform(heroScroll, [0, 0.85], [1, 0.93]);
   const heroY = useTransform(heroScroll, [0, 1], [0, 80]);
 
-  // 時間軸滾動追蹤（讓時間軸線條隨著往下滑逐漸填滿發光）
   const timelineRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: timelineScroll } = useScroll({
     target: timelineRef,
@@ -206,7 +153,6 @@ export default function PortfolioPage() {
     damping: 20,
   });
 
-  // 滑鼠座標追蹤
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
   const smoothX = useSpring(mouseX, { stiffness: 150, damping: 25 });
@@ -221,7 +167,6 @@ export default function PortfolioPage() {
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, [mouseX, mouseY]);
 
-  // 打字機邏輯
   useEffect(() => {
     const currentFullText = profileData.typedRoles[roleIndex];
     const typingSpeed = isDeleting ? 40 : 80;
@@ -250,13 +195,13 @@ export default function PortfolioPage() {
 
   return (
     <main className="relative min-h-screen overflow-x-hidden bg-[#05050A] text-white selection:bg-fuchsia-500 selection:text-white">
-      {/* ================= 頂部霓虹滾動進度條 ================= */}
+      {/* 頂部霓虹滾動進度條 */}
       <motion.div
         style={{ scaleX: smoothProgress }}
         className="fixed top-0 left-0 right-0 z-50 h-1 origin-left bg-gradient-to-r from-cyan-400 via-indigo-500 to-fuchsia-500 shadow-[0_0_12px_rgba(99,102,241,0.8)]"
       />
 
-      {/* ================= 動態極光與網格背景 ================= */}
+      {/* 動態極光與網格背景 */}
       <div className="pointer-events-none fixed inset-0 z-0">
         <div
           className="absolute inset-0 opacity-[0.15]"
@@ -291,8 +236,8 @@ export default function PortfolioPage() {
         />
       </div>
 
-      {/* ================= 主內容區 ================= */}
-      <div className="relative z-10 mx-auto max-w-5xl px-6 pt-10 pb-28  space-y-32">
+      {/* 主內容區（底部留白 pb-28 避開 Dock） */}
+      <div className="relative z-10 mx-auto max-w-5xl px-6 pt-10 pb-28 space-y-32">
         {/* Top Bar 懸浮導覽膠囊 */}
         <motion.header
           initial={{ y: -30, opacity: 0 }}
@@ -304,40 +249,53 @@ export default function PortfolioPage() {
             <Terminal className="h-4 w-4 animate-pulse" />
             <span>~/chang-hong-li</span>
           </div>
+
           <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-neutral-400">
             <a href="#projects" className="hover:text-cyan-300 transition">
-              開發作品
+              {t.nav.projects}
             </a>
             <a href="#timeline" className="hover:text-fuchsia-300 transition">
-              成長時間軸
+              {t.nav.timeline}
             </a>
             <a href="#roadmap" className="hover:text-indigo-300 transition">
-              未來藍圖
+              {t.nav.roadmap}
             </a>
             <a href="#terminal" className="hover:text-emerald-300 transition">
-              互動終端機
+              {t.nav.terminal}
             </a>
             <a href="#promo" className="hover:text-cyan-300 transition">
-              官方宣傳片
+              {t.nav.promo}
             </a>
           </nav>
-          <div className="flex items-center gap-2 text-xs font-medium text-emerald-400">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
-            </span>
-            7TH GRADE DEV
+
+          <div className="flex items-center gap-3">
+            {/* 雙語一鍵切換按鈕 */}
+            <button
+              type="button"
+              onClick={() => setLang((prev) => (prev === "zh" ? "en" : "zh"))}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1 font-mono text-xs font-semibold text-cyan-300 transition hover:border-cyan-400/60 hover:bg-cyan-500/15"
+            >
+              <Globe className="h-3.5 w-3.5" />
+              <span>{lang === "zh" ? "EN" : "繁中"}</span>
+            </button>
+
+            <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-emerald-400">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              </span>
+              {t.nav.badge}
+            </div>
           </div>
         </motion.header>
 
-        {/* ================= 1. 首屏 Hero（帶滾動視差縮放） ================= */}
+        {/* 1. 首屏 Hero */}
         <motion.div
           ref={heroRef}
           style={{ opacity: heroOpacity, scale: heroScale, y: heroY }}
           className="space-y-8 pt-4"
         >
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {/* 左側主視覺卡片 */}
             <motion.section
               initial={{ opacity: 0, x: -40 }}
               animate={{ opacity: 1, x: 0 }}
@@ -351,27 +309,27 @@ export default function PortfolioPage() {
                   className="h-3.5 w-3.5 animate-spin"
                   style={{ animationDuration: "6s" }}
                 />
-                國一全端開發者 ・ 學業與程式雙棲
+                {t.hero.pill}
               </div>
 
               <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">
-                你好，我是{" "}
+                {t.hero.greeting}
                 <span className="bg-gradient-to-r from-cyan-400 via-indigo-400 to-fuchsia-400 bg-clip-text text-transparent">
-                  {profileData.name}
+                  {lang === "zh" ? profileData.name : "Chang-Hong Li"}
                 </span>
               </h1>
 
-              {/* 動態打字機副標題 */}
               <div className="mt-4 flex h-8 items-center font-mono text-base font-semibold text-cyan-300 sm:text-xl">
                 <span>{displayText}</span>
                 <span className="ml-1 inline-block h-5 w-0.5 animate-pulse bg-fuchsia-400" />
               </div>
 
               <p className="mt-4 max-w-xl leading-relaxed text-neutral-300">
-                {profileData.bio}
+                {lang === "zh"
+                  ? profileData.bio
+                  : "A 7th-grade full-stack developer passionate about Next.js, TypeScript, and building real-world web systems while maintaining top academic performance."}
               </p>
 
-              {/* 互動按鈕列 */}
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <motion.a
                   whileHover={{ scale: 1.05 }}
@@ -382,7 +340,7 @@ export default function PortfolioPage() {
                   className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-indigo-600 to-fuchsia-600 px-6 py-3 font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:shadow-cyan-500/40"
                 >
                   <Zap className="h-4 w-4" />
-                  體驗 EatsPOS 點餐系統
+                  {t.hero.ctaPrimary}
                 </motion.a>
 
                 <motion.button
@@ -396,12 +354,12 @@ export default function PortfolioPage() {
                   ) : (
                     <Mail className="h-4 w-4" />
                   )}
-                  {copied ? "已複製 Email！" : "複製聯絡信箱"}
+                  {copied ? t.hero.ctaCopied : t.hero.ctaCopy}
                 </motion.button>
               </div>
             </motion.section>
 
-            {/* 右側技術武器庫卡片 */}
+            {/* 右側技術武器庫 */}
             <motion.section
               initial={{ opacity: 0, x: 40 }}
               animate={{ opacity: 1, x: 0 }}
@@ -412,10 +370,10 @@ export default function PortfolioPage() {
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-400/30">
                   <Cpu className="h-6 w-6 text-cyan-400" />
                 </div>
-                <h2 className="text-xl font-bold text-white">技術武器庫</h2>
-                <p className="text-sm text-neutral-400">
-                  從前端介面動畫到後端 API 串接與雲端部署，獨立打造完整應用。
-                </p>
+                <h2 className="text-xl font-bold text-white">
+                  {t.hero.skillsTitle}
+                </h2>
+                <p className="text-sm text-neutral-400">{t.hero.skillsDesc}</p>
               </div>
 
               <div className="mt-6 flex flex-wrap gap-2">
@@ -438,7 +396,7 @@ export default function PortfolioPage() {
             </motion.section>
           </div>
 
-          {/* 榮譽與段考亮點卡片列（搭配數字滾動計數器） */}
+          {/* 榮譽與段考亮點 */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {profileData.achievements.map((item, idx) => (
               <motion.div
@@ -469,20 +427,19 @@ export default function PortfolioPage() {
             ))}
           </div>
 
-          {/* 往下滑動提示動畫 */}
           <motion.div
             animate={{ y: [0, 8, 0] }}
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
             className="flex flex-col items-center justify-center pt-4 text-neutral-500"
           >
             <span className="text-[11px] font-mono tracking-widest uppercase">
-              Scroll Down to Explore
+              {t.hero.scrollHint}
             </span>
             <ChevronDown className="mt-1 h-4 w-4 text-cyan-400" />
           </motion.div>
         </motion.div>
 
-        {/* ================= 2. 精選作品集（滑入視野觸發 + 3D 物理傾斜） ================= */}
+        {/* 2. 精選作品集 */}
         <motion.section
           id="projects"
           initial="hidden"
@@ -499,15 +456,15 @@ export default function PortfolioPage() {
               </div>
               <div>
                 <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                  精選開發作品
+                  {t.projects.title}
                 </h2>
                 <p className="text-xs text-neutral-400 mt-0.5">
-                  從實際需求出發，獨立設計與上線的全端應用
+                  {t.projects.subtitle}
                 </p>
               </div>
             </div>
             <span className="hidden sm:inline-block text-xs font-mono text-cyan-400">
-              3D INTERACTIVE CARDS
+              {t.projects.tag}
             </span>
           </div>
 
@@ -563,7 +520,7 @@ export default function PortfolioPage() {
           </div>
         </motion.section>
 
-        {/* ================= 3. 成長與開發時間軸（滾動生長發光線 + 左右飛入） ================= */}
+        {/* 3. 成長與開發時間軸 */}
         <section
           id="timeline"
           ref={timelineRef}
@@ -581,26 +538,23 @@ export default function PortfolioPage() {
             </div>
             <div>
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                開發與學習里程碑
+                {t.timeline.title}
               </h2>
               <p className="text-xs text-neutral-400 mt-0.5">
-                一步步累積技術實力與學業成就的成長軌跡
+                {t.timeline.subtitle}
               </p>
             </div>
           </motion.div>
 
           <div className="relative pl-8 sm:pl-0">
-            {/* 背景暗色基準線 */}
             <div className="absolute top-0 bottom-0 left-3.5 w-0.5 bg-white/10 sm:left-1/2 sm:-translate-x-1/2" />
-
-            {/* 隨滾動往下生長的發光時間軸線 */}
             <motion.div
               style={{ scaleY: timelineLineHeight }}
               className="absolute top-0 bottom-0 left-3.5 w-0.5 origin-top bg-gradient-to-b from-cyan-400 via-indigo-500 to-fuchsia-500 shadow-[0_0_12px_rgba(34,211,238,0.8)] sm:left-1/2 sm:-translate-x-1/2"
             />
 
             <div className="space-y-12">
-              {timelineData.map((item, idx) => {
+              {t.timeline.items.map((item, idx) => {
                 const isEven = idx % 2 === 0;
                 return (
                   <div
@@ -609,7 +563,6 @@ export default function PortfolioPage() {
                       isEven ? "sm:justify-start" : "sm:justify-end"
                     }`}
                   >
-                    {/* 中央發光節點圓點 */}
                     <motion.div
                       initial={{ scale: 0 }}
                       whileInView={{ scale: 1 }}
@@ -618,7 +571,6 @@ export default function PortfolioPage() {
                       className="absolute top-6 -left-6 h-3.5 w-3.5 rounded-full border-2 border-cyan-400 bg-[#05050A] shadow-[0_0_10px_rgba(34,211,238,0.9)] sm:left-1/2 sm:-translate-x-1/2"
                     />
 
-                    {/* 左右交錯滑入的里程碑卡片 */}
                     <motion.div
                       initial={{
                         opacity: 0,
@@ -661,7 +613,7 @@ export default function PortfolioPage() {
           </div>
         </section>
 
-        {/* ================= 4. 目標與未來藍圖（Roadmap） ================= */}
+        {/* 4. 目標與未來藍圖 */}
         <motion.section
           id="roadmap"
           initial="hidden"
@@ -677,15 +629,15 @@ export default function PortfolioPage() {
               </div>
               <div>
                 <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                  目標與未來藍圖
+                  {t.roadmap.title}
                 </h2>
                 <p className="text-xs text-neutral-400 mt-0.5">
-                  從國一到國三的技術進化與競賽規劃
+                  {t.roadmap.subtitle}
                 </p>
               </div>
             </div>
             <span className="hidden sm:inline-block text-xs font-mono text-fuchsia-400">
-              FUTURE ROADMAP
+              {t.roadmap.tag}
             </span>
           </div>
 
@@ -716,7 +668,9 @@ export default function PortfolioPage() {
                           : "bg-white/10 text-neutral-300"
                       }`}
                     >
-                      {item.status === "in-progress" ? "進行中" : "規劃中"}
+                      {item.status === "in-progress"
+                        ? t.roadmap.inProgress
+                        : t.roadmap.planned}
                     </span>
                   </div>
                   <h3 className="text-lg font-bold text-white">{item.title}</h3>
@@ -740,7 +694,7 @@ export default function PortfolioPage() {
           </div>
         </motion.section>
 
-        {/* ================= 5. 核心優勢三欄卡片（波浪式依序彈入） ================= */}
+        {/* 5. 核心優勢三欄卡片 */}
         <section id="strengths" className="space-y-8 scroll-mt-24">
           <motion.div
             initial="hidden"
@@ -750,16 +704,15 @@ export default function PortfolioPage() {
             className="text-center space-y-2"
           >
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              我的開發與學習哲學
+              {t.strengths.title}
             </h2>
-            <p className="text-sm text-neutral-400">
-              保持好奇心、動手做出真正有用的作品
-            </p>
+            <p className="text-sm text-neutral-400">{t.strengths.subtitle}</p>
           </motion.div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {coreStrengths.map((strength, idx) => {
-              const Icon = strength.icon;
+            {t.strengths.items.map((strength, idx) => {
+              const styleInfo = strengthIcons[idx];
+              const Icon = styleInfo.icon;
               return (
                 <motion.div
                   key={idx}
@@ -776,9 +729,9 @@ export default function PortfolioPage() {
                   className="rounded-3xl border border-white/10 bg-white/[0.03] p-7 backdrop-blur-xl transition-colors hover:border-white/25"
                 >
                   <div
-                    className={`mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${strength.bg} border border-white/10`}
+                    className={`mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${styleInfo.bg} border border-white/10`}
                   >
-                    <Icon className={`h-6 w-6 ${strength.color}`} />
+                    <Icon className={`h-6 w-6 ${styleInfo.color}`} />
                   </div>
                   <h3 className="text-lg font-bold text-white">
                     {strength.title}
@@ -792,7 +745,7 @@ export default function PortfolioPage() {
           </div>
         </section>
 
-        {/* ================= 6. 迷你互動終端機（Mini Terminal） ================= */}
+        {/* 6. 迷你互動終端機 */}
         <motion.section
           id="terminal"
           initial="hidden"
@@ -808,22 +761,22 @@ export default function PortfolioPage() {
               </div>
               <div>
                 <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                  互動式開發者終端機
+                  {t.terminal.title}
                 </h2>
                 <p className="text-xs text-neutral-400 mt-0.5">
-                  輸入指令或點擊快捷標籤，解鎖更多技術細節與隱藏彩蛋
+                  {t.terminal.subtitle}
                 </p>
               </div>
             </div>
             <span className="hidden sm:inline-block text-xs font-mono text-emerald-400">
-              INTERACTIVE SHELL
+              {t.terminal.tag}
             </span>
           </div>
 
           <MiniTerminal />
         </motion.section>
 
-        {/* ================= 7. 官方宣傳片（Official Promo Video） ================= */}
+        {/* 7. 官方宣傳片 */}
         <motion.section
           id="promo"
           initial="hidden"
@@ -839,20 +792,19 @@ export default function PortfolioPage() {
               </div>
               <div>
                 <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                  官方宣傳片
+                  {t.promo.title}
                 </h2>
                 <p className="mt-0.5 text-xs text-neutral-400">
-                  3D 空間運鏡實錄，一覽賽博極光視覺與核心功能亮點
+                  {t.promo.subtitle}
                 </p>
               </div>
             </div>
             <span className="hidden font-mono text-xs text-fuchsia-400 sm:inline-block">
-              OFFICIAL PROMO
+              {t.promo.tag}
             </span>
           </div>
 
           <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#0A0A12]/80 p-3 shadow-[0_0_60px_rgba(34,211,238,0.15)] backdrop-blur-2xl sm:p-4">
-            {/* 視窗頂部狀態列 */}
             <div className="mb-3 flex items-center justify-between px-2">
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-full bg-rose-500/80" />
@@ -873,7 +825,6 @@ export default function PortfolioPage() {
               </a>
             </div>
 
-            {/* 影片本體 */}
             <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black">
               <video
                 ref={videoRef}
@@ -885,7 +836,6 @@ export default function PortfolioPage() {
                 className="h-full w-full object-cover"
               />
 
-              {/* 右下角音效開關膠囊 */}
               <button
                 type="button"
                 onClick={toggleVideoSound}
@@ -894,12 +844,12 @@ export default function PortfolioPage() {
                 {isMuted ? (
                   <>
                     <VolumeX className="h-3.5 w-3.5 text-neutral-400" />
-                    <span>點擊開啟音效</span>
+                    <span>{t.promo.mute}</span>
                   </>
                 ) : (
                   <>
                     <Volume2 className="h-3.5 w-3.5 text-cyan-400" />
-                    <span>音效已開啟</span>
+                    <span>{t.promo.unmute}</span>
                   </>
                 )}
               </button>
@@ -907,7 +857,23 @@ export default function PortfolioPage() {
           </div>
         </motion.section>
 
-        {/* ================= 8. 底部行動呼籲區塊（CTA Footer） ================= */}
+        {/* 8. 賽博極光即時按讚計數器 */}
+        <motion.section
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+          variants={scrollRevealVariants}
+        >
+          <NeonLikeCounter
+            badge={t.likeBox.badge}
+            title={t.likeBox.title}
+            subtitle={t.likeBox.subtitle}
+            buttonText={t.likeBox.button}
+            toastText={t.likeBox.likedToast}
+          />
+        </motion.section>
+
+        {/* 9. 底部行動呼籲區塊 */}
         <motion.footer
           initial="hidden"
           whileInView="visible"
@@ -916,10 +882,10 @@ export default function PortfolioPage() {
           className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-cyan-500/10 via-indigo-500/10 to-fuchsia-500/10 p-10 text-center backdrop-blur-xl"
         >
           <h2 className="text-2xl font-bold text-white sm:text-3xl">
-            想進一步交流程式開發或體驗作品嗎？
+            {t.footer.title}
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-sm text-neutral-300">
-            歡迎直接點選上方專案連結體驗我的「EatsPOS 點餐系統」，或複製我的聯絡信箱與我聯繫！
+            {t.footer.subtitle}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-4">
             <motion.a
@@ -931,7 +897,7 @@ export default function PortfolioPage() {
               className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-[#05050A] shadow-lg transition hover:bg-cyan-300"
             >
               <Zap className="h-4 w-4" />
-              前往 EatsPOS 點餐系統
+              {t.footer.ctaPrimary}
             </motion.a>
             <motion.button
               whileHover={{ scale: 1.05 }}
@@ -944,9 +910,9 @@ export default function PortfolioPage() {
               ) : (
                 <Mail className="h-4 w-4" />
               )}
-              {copied ? "已複製聯絡信箱！" : "複製聯絡信箱"}
+              {copied ? t.footer.ctaCopied : t.footer.ctaCopy}
             </motion.button>
-</div>
+          </div>
           <p className="mt-8 font-mono text-xs text-neutral-500">
             © 2026 {profileData.name} (Chang-Hong Li). Built with Next.js, Tailwind CSS & Framer Motion.
           </p>
