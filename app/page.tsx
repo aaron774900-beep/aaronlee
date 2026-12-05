@@ -25,6 +25,9 @@ import {
   ChevronDown,
   Milestone,
   Compass,
+  Film,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { profileData } from "@/data/profile";
 import { NumberTicker } from "@/components/NumberTicker";
@@ -158,6 +161,16 @@ const coreStrengths = [
 
 export default function PortfolioPage() {
   const [copied, setCopied] = useState(false);
+
+  // 官方宣傳片音效控制
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isMuted, setIsMuted] = useState(true);
+
+  const toggleVideoSound = () => {
+    if (!videoRef.current) return;
+    videoRef.current.muted = !videoRef.current.muted;
+    setIsMuted(videoRef.current.muted);
+  };
 
   // 打字機狀態
   const [roleIndex, setRoleIndex] = useState(0);
@@ -297,11 +310,14 @@ export default function PortfolioPage() {
             <a href="#timeline" className="hover:text-fuchsia-300 transition">
               成長時間軸
             </a>
+            <a href="#roadmap" className="hover:text-indigo-300 transition">
+              未來藍圖
+            </a>
             <a href="#terminal" className="hover:text-emerald-300 transition">
               互動終端機
             </a>
-            <a href="#roadmap" className="hover:text-indigo-300 transition">
-              未來藍圖
+            <a href="#promo" className="hover:text-cyan-300 transition">
+              官方宣傳片
             </a>
           </nav>
           <div className="flex items-center gap-2 text-xs font-medium text-emerald-400">
@@ -806,15 +822,99 @@ export default function PortfolioPage() {
           <MiniTerminal />
         </motion.section>
 
-        {/* ================= 7. 頁尾收尾區塊（滾動放大進場） ================= */}
-        <motion.footer
-          initial={{ opacity: 0, scale: 0.92, y: 40 }}
-          whileInView={{ opacity: 1, scale: 1, y: 0 }}
-          viewport={{ once: true, margin: "-40px" }}
-          transition={{ type: "spring", stiffness: 100, damping: 16 }}
-          className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-indigo-950/40 via-purple-950/30 to-cyan-950/40 p-10 text-center backdrop-blur-2xl"
+        {/* ================= 7. 官方宣傳片（Official Promo Video） ================= */}
+        <motion.section
+          id="promo"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+          variants={scrollRevealVariants}
+          className="space-y-6 scroll-mt-24"
         >
-          <h2 className="text-2xl font-extrabold sm:text-3xl">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/20">
+                <Film className="h-5 w-5 text-cyan-400" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                  官方宣傳片
+                </h2>
+                <p className="mt-0.5 text-xs text-neutral-400">
+                  3D 空間運鏡實錄，一覽賽博極光視覺與核心功能亮點
+                </p>
+              </div>
+            </div>
+            <span className="hidden font-mono text-xs text-fuchsia-400 sm:inline-block">
+              OFFICIAL PROMO
+            </span>
+          </div>
+
+          <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#0A0A12]/80 p-3 shadow-[0_0_60px_rgba(34,211,238,0.15)] backdrop-blur-2xl sm:p-4">
+            {/* 視窗頂部狀態列 */}
+            <div className="mb-3 flex items-center justify-between px-2">
+              <div className="flex items-center gap-2">
+                <span className="h-3 w-3 rounded-full bg-rose-500/80" />
+                <span className="h-3 w-3 rounded-full bg-amber-400/80" />
+                <span className="h-3 w-3 rounded-full bg-emerald-500/80" />
+              </div>
+              <span className="font-mono text-xs text-neutral-500">
+                chang-hong-li-promo.mp4
+              </span>
+              <a
+                href="https://www.instagram.com/reel/Dgj983pMnID/"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 font-mono text-xs text-fuchsia-300 transition hover:text-cyan-300"
+              >
+                <span>IG Reels</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+
+            {/* 影片本體 */}
+            <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black">
+              <video
+                ref={videoRef}
+                src="/promo.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="h-full w-full object-cover"
+              />
+
+              {/* 右下角音效開關膠囊 */}
+              <button
+                type="button"
+                onClick={toggleVideoSound}
+                className="absolute right-4 bottom-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-3.5 py-1.5 font-mono text-xs text-neutral-200 backdrop-blur-md transition hover:border-cyan-400/50 hover:text-cyan-300"
+              >
+                {isMuted ? (
+                  <>
+                    <VolumeX className="h-3.5 w-3.5 text-neutral-400" />
+                    <span>點擊開啟音效</span>
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="h-3.5 w-3.5 text-cyan-400" />
+                    <span>音效已開啟</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </motion.section>
+
+        {/* ================= 8. 底部行動呼籲區塊（CTA Footer） ================= */}
+        <motion.footer
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-50px" }}
+          variants={scrollRevealVariants}
+          className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-cyan-500/10 via-indigo-500/10 to-fuchsia-500/10 p-10 text-center backdrop-blur-xl"
+        >
+          <h2 className="text-2xl font-bold text-white sm:text-3xl">
             想進一步交流程式開發或體驗作品嗎？
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-sm text-neutral-300">
@@ -827,7 +927,7 @@ export default function PortfolioPage() {
               href="https://eatspos.vercel.app/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-neutral-950 shadow-lg transition hover:bg-cyan-300"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-[#05050A] shadow-lg transition hover:bg-cyan-300"
             >
               <Zap className="h-4 w-4" />
               前往 EatsPOS 點餐系統
@@ -836,14 +936,18 @@ export default function PortfolioPage() {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={handleCopyEmail}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition hover:border-fuchsia-400 hover:bg-fuchsia-500/20 cursor-pointer"
             >
-              {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Mail className="h-4 w-4" />}
-              {copied ? "已複製信箱！" : "複製聯絡信箱"}
+              {copied ? (
+                <Check className="h-4 w-4 text-emerald-400" />
+              ) : (
+                <Mail className="h-4 w-4" />
+              )}
+              {copied ? "已複製聯絡信箱！" : "複製聯絡信箱"}
             </motion.button>
           </div>
           <p className="mt-8 font-mono text-xs text-neutral-500">
-            © 2026 李長弘 (Chang-Hong Li). Built with Next.js, Tailwind CSS & Framer Motion.
+            © {new Date().getFullYear()} {profileData.name} (Chang-Hong Li). Built with Next.js, Tailwind CSS & Framer Motion.
           </p>
         </motion.footer>
       </div>
