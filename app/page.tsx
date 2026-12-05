@@ -24,8 +24,11 @@ import {
   Brain,
   ChevronDown,
   Milestone,
+  Compass,
 } from "lucide-react";
 import { profileData } from "@/data/profile";
+import { NumberTicker } from "@/components/NumberTicker";
+import { MiniTerminal } from "@/components/MiniTerminal";
 
 // 通用滾動進場動畫設定（每次滑入視野時觸發）
 const scrollRevealVariants: Variants = {
@@ -41,6 +44,7 @@ const scrollRevealVariants: Variants = {
     },
   },
 };
+
 // 真實 3D 物理傾斜卡片元件
 function TiltCard({
   children,
@@ -286,15 +290,18 @@ export default function PortfolioPage() {
             <Terminal className="h-4 w-4 animate-pulse" />
             <span>~/chang-hong-li</span>
           </div>
-          <nav className="hidden sm:flex items-center gap-6 text-xs font-medium text-neutral-400">
+          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-neutral-400">
             <a href="#projects" className="hover:text-cyan-300 transition">
               開發作品
             </a>
             <a href="#timeline" className="hover:text-fuchsia-300 transition">
               成長時間軸
             </a>
-            <a href="#strengths" className="hover:text-indigo-300 transition">
-              核心優勢
+            <a href="#terminal" className="hover:text-emerald-300 transition">
+              互動終端機
+            </a>
+            <a href="#roadmap" className="hover:text-indigo-300 transition">
+              未來藍圖
             </a>
           </nav>
           <div className="flex items-center gap-2 text-xs font-medium text-emerald-400">
@@ -414,7 +421,7 @@ export default function PortfolioPage() {
             </motion.section>
           </div>
 
-          {/* 榮譽與段考亮點卡片列 */}
+          {/* 榮譽與段考亮點卡片列（搭配數字滾動計數器） */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {profileData.achievements.map((item, idx) => (
               <motion.div
@@ -430,8 +437,15 @@ export default function PortfolioPage() {
                 </div>
                 <div>
                   <p className="text-xs text-neutral-400">{item.label}</p>
-                  <p className="text-xl font-extrabold bg-gradient-to-r from-white to-neutral-300 bg-clip-text text-transparent">
-                    {item.value}
+                  <p className="text-xl font-extrabold text-white">
+                    {item.prefix}
+                    <NumberTicker
+                      value={item.numValue}
+                      direction={item.direction}
+                      delay={0.2 + idx * 0.15}
+                      className="bg-gradient-to-r from-cyan-300 to-fuchsia-300 bg-clip-text text-transparent"
+                    />
+                    {item.suffix}
                   </p>
                 </div>
               </motion.div>
@@ -630,7 +644,86 @@ export default function PortfolioPage() {
           </div>
         </section>
 
-        {/* ================= 4. 核心優勢三欄卡片（波浪式依序彈入） ================= */}
+        {/* ================= 4. 目標與未來藍圖（Roadmap） ================= */}
+        <motion.section
+          id="roadmap"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+          variants={scrollRevealVariants}
+          className="space-y-8 scroll-mt-24"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 border border-indigo-500/30">
+                <Compass className="h-5 w-5 text-indigo-400" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                  目標與未來藍圖
+                </h2>
+                <p className="text-xs text-neutral-400 mt-0.5">
+                  從國一到國三的技術進化與競賽規劃
+                </p>
+              </div>
+            </div>
+            <span className="hidden sm:inline-block text-xs font-mono text-fuchsia-400">
+              FUTURE ROADMAP
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {profileData.roadmap.map((item, idx) => (
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{
+                  type: "spring",
+                  stiffness: 100,
+                  delay: idx * 0.15,
+                }}
+                whileHover={{ y: -6 }}
+                className="flex flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl transition-colors hover:border-cyan-400/40"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-semibold text-cyan-400">
+                      {item.period}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                        item.status === "in-progress"
+                          ? "border border-emerald-500/30 bg-emerald-500/20 text-emerald-300"
+                          : "bg-white/10 text-neutral-300"
+                      }`}
+                    >
+                      {item.status === "in-progress" ? "進行中" : "規劃中"}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold text-white">{item.title}</h3>
+                  <p className="text-sm leading-relaxed text-neutral-400">
+                    {item.description}
+                  </p>
+                </div>
+
+                <div className="mt-5 flex flex-wrap gap-2 pt-4 border-t border-white/10">
+                  {item.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-md bg-white/5 px-2 py-1 font-mono text-xs text-neutral-300"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* ================= 5. 核心優勢三欄卡片（波浪式依序彈入） ================= */}
         <section id="strengths" className="space-y-8 scroll-mt-24">
           <motion.div
             initial="hidden"
@@ -682,7 +775,38 @@ export default function PortfolioPage() {
           </div>
         </section>
 
-        {/* ================= 5. 頁尾收尾區塊（滾動放大進場） ================= */}
+        {/* ================= 6. 迷你互動終端機（Mini Terminal） ================= */}
+        <motion.section
+          id="terminal"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+          variants={scrollRevealVariants}
+          className="space-y-6 scroll-mt-24"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 border border-emerald-500/30">
+                <Terminal className="h-5 w-5 text-emerald-400" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                  互動式開發者終端機
+                </h2>
+                <p className="text-xs text-neutral-400 mt-0.5">
+                  輸入指令或點擊快捷標籤，解鎖更多技術細節與隱藏彩蛋
+                </p>
+              </div>
+            </div>
+            <span className="hidden sm:inline-block text-xs font-mono text-emerald-400">
+              INTERACTIVE SHELL
+            </span>
+          </div>
+
+          <MiniTerminal />
+        </motion.section>
+
+        {/* ================= 7. 頁尾收尾區塊（滾動放大進場） ================= */}
         <motion.footer
           initial={{ opacity: 0, scale: 0.92, y: 40 }}
           whileInView={{ opacity: 1, scale: 1, y: 0 }}
@@ -718,7 +842,7 @@ export default function PortfolioPage() {
               {copied ? "已複製信箱！" : "複製聯絡信箱"}
             </motion.button>
           </div>
-         <p className="mt-8 font-mono text-xs text-neutral-500">
+          <p className="mt-8 font-mono text-xs text-neutral-500">
             © 2026 李長弘 (Chang-Hong Li). Built with Next.js, Tailwind CSS & Framer Motion.
           </p>
         </motion.footer>
