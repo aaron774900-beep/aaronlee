@@ -947,7 +947,7 @@ export default function PortfolioPage() {
             </motion.button>
           </div>
           <p className="mt-8 font-mono text-xs text-neutral-500">
-            © {new Date().getFullYear()} {profileData.name} (Chang-Hong Li). Built with Next.js, Tailwind CSS & Framer Motion.
+            © 2026 {profileData.name} (Chang-Hong Li). Built with Next.js, Tailwind CSS & Framer Motion.
           </p>
         </motion.footer>
       </div>
