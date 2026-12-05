@@ -718,8 +718,8 @@ export default function PortfolioPage() {
               {copied ? "已複製信箱！" : "複製聯絡信箱"}
             </motion.button>
           </div>
-          <p className="mt-8 font-mono text-xs text-neutral-500">
-            © {new Date().getFullYear()} 李長弘 (Chang-Hong Li). Built with Next.js, Tailwind CSS & Framer Motion.
+         <p className="mt-8 font-mono text-xs text-neutral-500">
+            © 2026 李長弘 (Chang-Hong Li). Built with Next.js, Tailwind CSS & Framer Motion.
           </p>
         </motion.footer>
       </div>
