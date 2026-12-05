@@ -1,5 +1,6 @@
 "use client";
 
+import { MacOSDock } from "@/components/MacOSDock";
 import { useState, useEffect, useRef } from "react";
 import {
   motion,
@@ -291,7 +292,7 @@ export default function PortfolioPage() {
       </div>
 
       {/* ================= 主內容區 ================= */}
-      <div className="relative z-10 mx-auto max-w-5xl px-6 py-10 space-y-32">
+      <div className="relative z-10 mx-auto max-w-5xl px-6 pt-10 pb-28  space-y-32">
         {/* Top Bar 懸浮導覽膠囊 */}
         <motion.header
           initial={{ y: -30, opacity: 0 }}
@@ -945,12 +946,15 @@ export default function PortfolioPage() {
               )}
               {copied ? "已複製聯絡信箱！" : "複製聯絡信箱"}
             </motion.button>
-          </div>
+</div>
           <p className="mt-8 font-mono text-xs text-neutral-500">
             © 2026 {profileData.name} (Chang-Hong Li). Built with Next.js, Tailwind CSS & Framer Motion.
           </p>
         </motion.footer>
       </div>
+
+      {/* 懸浮在螢幕底部的 macOS 互動 Dock */}
+      <MacOSDock />
     </main>
   );
 }
