@@ -1,6 +1,6 @@
 export const profileData = {
   name: "李長弘",
-  englishName: "Chang-Hong Li",
+  englishName: "Chang-Hong Lee",
   role: "國一全端開發者 / 學業與程式雙棲創作者",
   typedRoles: [
     "7th Grade Full-Stack Developer",
@@ -8,8 +8,8 @@ export const profileData = {
     "LINE 官方帳號推播系統開發者",
     "第一次段考 班排 1 / 校排 34",
   ],
-  bio: "嗨！我是李長弘，目前就讀國中一年級。除了在課業上保持頂尖表現（第一次段考班排 1、校排 34），更熱愛透過程式設計解決生活中的真實問題，獨立開發了「EatsPOS 智慧點餐系統」與「LINE 官方帳號自動推播工具」等全端應用。",
-  email: "your.email@example.com", // 換成你的常用信箱
+  bio: "嗨！我是李長弘，目前就讀國中一年級。除了在課業上保持不錯表現（第一次段考班排 1、校排 34），更熱愛透過程式設計解決生活中的真實問題，獨立開發了「EatsPOS 智慧點餐系統」與「LINE 官方帳號自動推播工具」等全端應用。",
+  email: "aaron774900@gmail.com", // 換成你的常用信箱
   socials: {
     github: "https://github.com/aaron774900-beep",
     linkedin: "https://eatspos.vercel.app/",
@@ -77,10 +77,10 @@ export const profileData = {
     {
       period: "國二階段（中期目標）",
       status: "upcoming" as const,
-      title: "演算法競賽與校園實用工具開發",
+      title: "校園實用工具開發",
       description:
-        "系統性練習 C++ / Python 資料結構與演算法，備戰資訊奧林匹亞（TOI）初選，並開發適合國中生的班級小工具。",
-      tags: ["演算法競賽", "C++ / Python", "校園應用"],
+        "開發校園實用工具",
+      tags: ["C++ / Python", "校園應用"],
     },
     {
       period: "國三與未來（長期藍圖）",
